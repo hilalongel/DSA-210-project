@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+weekend_measures_*.csv
+course_screen_counts_by_genre.csv
+bar_weekly_avg_actual_vs_predicted.png
+prediction_vs_actual.png
+r2_score_comparison.png
+model_comparison.png
+.pytest_cache/
