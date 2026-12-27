@@ -1,55 +1,35 @@
-# Türkiye’s weekend box office · 2022–2024
+# Seasonal patterns in Turkish cinema by genre
 
-How widely are films screened across seasons, and how many screens will a returning film keep next weekend? This project uses **1,560 listings from 156 weekend charts** published by [Box Office Türkiye](https://boxofficeturkiye.com/hafta-sonu). The archive covers weeks 1–52 of each chart year from 2022 to 2024.
+**Hilal Öngel · Sabancı University · DSA 210 · Individual project · Spring 2025**
 
-[Open the analysis](ScreenCounts.ipynb) · [Python code](boxoffice.py) · [Tests](test_boxoffice.py)
+I wanted to find out how cinema attendance in Türkiye varied by season and film genre. I collected weekend charts, matched films to genres and compared three regression models. A later check of the source revealed that the archived figures measure **how many screens showed each film**. They tell us about film distribution, but cannot tell us how many tickets people bought.
 
-The median film listing appeared on **221 screens in winter** and **179 in summer**. Films that remain in the chart for several weekends contribute a listing each time. These figures describe the top ten and cannot be generalized to all releases.
+[Explore the data](scraping%26EDA.ipynb) · [Compare the models](3ModelsofMachineLearning.ipynb) · [Read the original May 2025 write-up](https://github.com/hilalongel/DSA-210-project/blob/5bbf25d84fe596d2228a0628344fe7875fe6ee89/README.md)
 
-![Median screens per listing by season. Winter 221, spring 194.5, summer 179, autumn 203.5.](screen-counts.png)
+## My course project
 
-## Checking the data
+1. **Collect and clean the data.** I used Python to gather the ten highest-ranked films from 156 [Box Office Türkiye](https://boxofficeturkiye.com/hafta-sonu) weekend charts across 2022–2024. The archive contains 1,560 film-weekend listings.
+2. **Explore seasons and genres.** I cleaned film titles, matched them to TMDB genres and grouped the data by season. I used plots and one-way ANOVA to investigate seasonal differences. Films with multiple genres contributed a row to each genre.
+3. **Compare models.** I used features including week, year, chart rank, holiday indicators and genre information. I trained a [random forest](MachineLearning.ipynb) and compared it with linear regression and a decision tree using a random 80/20 row split.
 
-The original course project labeled the source field `Salon` as `Viewers`. The three archived CSVs retain that label for reproducibility. The revised [loader](boxoffice.py) treats those values as screen counts, checks six reference rows and verifies that every chart contains ten distinct entries. The original course report remains in this repository for context. Its numerical results describe the mislabeled field and cannot establish attendance patterns.
+### Results reported in May 2025
 
-For example, in [the second weekend chart of 2024](https://boxofficeturkiye.com/hafta-sonu/detay/2024-2), the leading film had **574 screens**, **239,178 weekend admissions** and **682,433 cumulative admissions**. The parser reads the first two measures by column name and keeps them separate. The historical CSVs contain only the first measure.
-
-## A one-week estimate for returning films
-
-The analysis pairs each release with its previous listing on consecutive weekends in the same chart year. It uses the previous screen count, previous chart rank and target week number. The training set contains 611 pairs from 2022–2023. The holdout contains 299 pairs from 2024.
-
-| Estimate | MAE in screens | RMSE in screens | R² |
+| Model | MAE (screens) | RMSE (screens) | R² |
 | --- | ---: | ---: | ---: |
-| Previous weekend's count | 68.02 | 92.89 | 0.503 |
-| Linear regression | 41.86 | 63.36 | 0.769 |
-| Decision tree | 41.06 | 64.20 | 0.762 |
-| Random forest | 40.31 | 61.35 | 0.783 |
+| Random forest | 60.29 | 89.09 | 0.7107 |
+| Decision tree | 65.47 | 99.88 | 0.6254 |
+| Linear regression | 71.83 | 105.12 | 0.5962 |
 
-The random forest reduced the mean absolute error by 27.71 screens relative to carrying last weekend's count forward. The evaluation assumes the film stays in the top ten. It excludes new entries, films that drop out, gaps and cross-year pairs. Exact title matching can miss a film when its spelling changes.
+The random forest had the lowest error on this split. Because the split was made after expanding films into genre rows, the same film and weekend could appear in both sets. These scores describe the course experiment only. They do not measure performance on future weekends.
 
-## Course project
+### How to read the archived data
 
-This project began in DSA 210 at Sabancı University. The [current analysis](ScreenCounts.ipynb) runs from the three CSV files and keeps one row per film and weekend. The original course experiments are also available with corrected labels.
+The original scraper stored the `Salon` column as `Viewers`. For example, the [second weekend of 2024](https://boxofficeturkiye.com/hafta-sonu/detay/2024-2) shows *Rafadan Tayfa 4: Hayrimatör* on **574 screens**, with **239,178 weekend admissions**. The archive contains 574. The original report's claims about audience size and genre popularity therefore remain unverified.
 
-- [Data collection and genre exploration](scraping%26EDA.ipynb) separates screens and weekend admissions in newly collected charts. The optional genre analysis uses Google Colab and TMDB.
-- [Random forest](MachineLearning.ipynb) and [model comparison](3ModelsofMachineLearning.ipynb) illustrate the earlier row-based split. A film can appear under multiple genres, so those experiments are separate from the 2024 evaluation reported here.
+The linked course notebooks include corrected labels and cleared outputs. The three original CSVs are unchanged. For the course workflow, run the exploration notebook in Colab with a TMDB key, then use its `course_screen_counts_by_genre.csv` export in the model notebooks.
 
-## Run locally
+---
 
-Use Python 3.12 from the repository root with the original three `weekend_boxoffice_YYYY.csv` files. The following commands work on macOS and Linux.
+## Separate follow-up · December 2026
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest -v
-python -m jupyter lab
-```
-
-Open `ScreenCounts.ipynb` and run all cells. This notebook and the tests work offline after installation. An optional call to `read_weekend(2024, 2)` retrieves a single live source table for comparison. Test fixtures exercise the parser offline. The reported models used scikit-learn 1.8.0 and pandas 2.2.3.
-
-## Source checks
-
-The first listing of each of these weekend charts was used as a reference for the archived unit.
-
-[2022 W01](https://boxofficeturkiye.com/hafta-sonu/detay/2022-1) · [2023 W01](https://boxofficeturkiye.com/hafta-sonu/detay/2023-1) · [2023 W29](https://boxofficeturkiye.com/hafta-sonu/detay/2023-29) · [2024 W01](https://boxofficeturkiye.com/hafta-sonu/detay/2024-1) · [2024 W02](https://boxofficeturkiye.com/hafta-sonu/detay/2024-2) · [2024 W52](https://boxofficeturkiye.com/hafta-sonu/detay/2024-52)
+[Next-week screen counts for returning films](FOLLOW_UP.md) is a later analysis developed by OpenAI Codex. It uses the course data to answer a different question with a chronological split. The code, chart and results in that follow-up were added after the course submission.
